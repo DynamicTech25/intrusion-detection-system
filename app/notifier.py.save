@@ -1,0 +1,154 @@
+import requests
+import json
+
+from email_notifier import send_email_alert
+
+
+# =========================================
+# SLACK CONFIG
+# =========================================
+SLACK_WEBHOOK_URL = "https://hooks.slack.com/services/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"
+
+
+# =========================================
+# SEND SLACK MESSAGE
+# =========================================
+def send_slack(message):
+
+    payload = {
+        "text": message
+    }
+
+    try:
+
+        response = requests.post(
+            SLACK_WEBHOOK_URL,
+            data=json.dumps(payload),
+            headers={
+                "Content-Type": "application/json"
+            },
+            timeout=5
+        )
+
+        if response.status_code != 200:
+
+            print(
+                f"[SLACK ERROR] "
+                f"{response.text}"
+            )
+
+    except Exception as e:
+
+        print(f"[SLACK ERROR] {e}")
+
+
+# =========================================
+# GET SEVERITY
+# =========================================
+def get_severity(z):
+
+    if z >= 6:
+        return "CRITICAL"
+
+    elif z >= 4:
+        return "HIGH"
+
+    return "MEDIUM"
+
+
+# =========================================
+# GLOBAL ALERT
+# =========================================
+def alert_global(rate, avg, z):
+
+    severity = get_severity(z)
+
+    # =====================================
+    # ONLY ALERT HIGH / CRITICAL
+    # =====================================
+    if severity not in ["HIGH", "CRITICAL"]:
+
+        print(
+            f"[IGNORED] "
+            f"GLOBAL {severity}"
+        )
+
+        return
+
+    msg = f"""
+🚨 GLOBAL TRAFFIC ANOMALY
+
+Severity: {severity}
+
+Rate: {rate}
+Average: {avg:.2f}
+Z-Score: {z:.2f}
+"""
+
+    # =====================================
+    # SLACK ALERT
+    # =====================================
+    send_slack(msg)
+
+    # =====================================
+    # EMAIL ALERT
+    # =====================================
+    send_email_alert(
+        subject=f"[{severity}] IDS Global Alert",
+        message=msg
+    )
+
+    print(
+        f"[GLOBAL ALERT SENT] "
+        f"{severity}"
+    )
+
+
+# =========================================
+# IP ALERT
+# =========================================
+def alert_anomaly(ip, rate, avg, z):
+
+    severity = get_severity(z)
+
+    # =====================================
+    # ONLY ALERT HIGH / CRITICAL
+    # =====================================
+    if severity not in ["HIGH", "CRITICAL"]:
+
+        print(
+            f"[IGNORED] "
+            f"{ip} {severity}"
+        )
+
+        return
+
+    msg = f"""
+🚨 IP ANOMALY DETECTED
+
+Severity: {severity}
+
+IP Address: {ip}
+Rate: {rate}
+Average: {avg:.2f}
+Z-Score: {z:.2f}
+"""
+
+    # =====================================
+    # SLACK ALERT
+    # =====================================
+    send_slack(msg)
+
+    # =====================================
+    # EMAIL ALERT
+    # =====================================
+    send_email_alert(
+        subject=f"[{severity}] Suspicious IP Detected",
+        message=msg
+    )
+
+    print(
+        f"[IP ALERT SENT] "
+        f"{ip} "
+        f"{severity}"
+    )

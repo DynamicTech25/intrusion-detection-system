@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IDS Security Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:Arial, sans-serif;
+            background:#0f172a;
+            color:white;
+            padding:20px;
+        }
+
+        h1{
+            margin-bottom:20px;
+        }
+
+        .card{
+            background:#1e293b;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .top-stats{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:15px;
+            margin-bottom:20px;
+        }
+
+        .big-number{
+            font-size:32px;
+            font-weight:bold;
+            margin-top:10px;
+        }
+
+        .good{
+            color:#22c55e;
+        }
+
+        .medium{
+            color:#facc15;
+            font-weight:bold;
+        }
+
+        .high{
+            color:#fb923c;
+            font-weight:bold;
+        }
+
+        .critical{
+            color:#ef4444;
+            font-weight:bold;
+        }
+
+        .widget-row{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        .widget{
+            flex:1;
+            min-width:120px;
+            padding:15px;
+            border-radius:10px;
+            background:#0f172a;
+            text-align:center;
+        }
+
+        .widget h3{
+            font-size:14px;
+            opacity:0.8;
+        }
+
+        .widget p{
+            font-size:28px;
+            margin-top:8px;
+            font-weight:bold;
+        }
+
+        #trafficChart{
+            width:100%;
+            height:320px !important;
+        }
+
+        .section{
+            margin-top:20px;
+        }
+
+        .section-title{
+            margin-bottom:15px;
+        }
+
+        .alert-card{
+            margin-top:12px;
+            padding:16px;
+            border-radius:10px;
+            background:#0f172a;
+            border-left:5px solid #334155;
+        }
+
+        .alert-critical{
+            border-left-color:#ef4444;
+        }
+
+        .alert-high{
+            border-left-color:#fb923c;
+        }
+
+        .alert-medium{
+            border-left-color:#facc15;
+        }
+
+        .blocked-ip{
+            padding:10px;
+            margin-top:8px;
+            background:#0f172a;
+            border-radius:8px;
+            font-family:monospace;
+        }
+
+        .intel-box{
+            margin-top:12px;
+            padding:12px;
+            background:#111827;
+            border-radius:8px;
+            line-height:1.8;
+        }
+
+        .intel-title{
+            color:#38bdf8;
+            font-weight:bold;
+            margin-bottom:6px;
+        }
+
+        .badge{
+            display:inline-block;
+            padding:4px 10px;
+            border-radius:999px;
+            font-size:12px;
+            font-weight:bold;
+            margin-top:5px;
+        }
+
+        .badge-medium{
+            background:#facc15;
+            color:black;
+        }
+
+        .badge-high{
+            background:#fb923c;
+            color:white;
+        }
+
+        .badge-critical{
+            background:#ef4444;
+            color:white;
+        }
+
+        .muted{
+            opacity:0.8;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>🛡️ Intrusion Detection Dashboard</h1>
+
+<!-- ========================= -->
+<!-- TOP STATS -->
+<!-- ========================= -->
+
+<div class="top-stats">
+
+    <div class="card">
+        <h3>System Status</h3>
+        <div class="big-number good" id="status">ONLINE</div>
+    </div>
+
+    <div class="card">
+        <h3>Global Traffic</h3>
+        <div class="big-number" id="global_rate">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Total Alerts</h3>
+        <div class="big-number critical" id="total_alerts">0</div>
+    </div>
+
+    <div class="card">
+        <h3>Blocked IPs</h3>
+        <div class="big-number high" id="blocked_count">0</div>
+    </div>
+
+</div>
+
+<!-- ========================= -->
+<!-- SEVERITY -->
+<!-- ========================= -->
+
+<div class="card">
+
+    <h2 class="section-title">📊 Threat Severity Overview</h2>
+
+    <div class="widget-row">
+
+        <div class="widget">
+            <h3>MEDIUM</h3>
+            <p class="medium" id="medium_count">0</p>
+        </div>
+
+        <div class="widget">
+            <h3>HIGH</h3>
+            <p class="high" id="high_count">0</p>
+        </div>
+
+        <div class="widget">
+            <h3>CRITICAL</h3>
+            <p class="critical" id="critical_count">0</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================= -->
+<!-- TRAFFIC GRAPH -->
+<!-- ========================= -->
+
+<div class="card section">
+
+    <h2 class="section-title">📈 Traffic Activity</h2>
+
+    <canvas id="trafficChart"></canvas>
+
+</div>
+
+<!-- ========================= -->
+<!-- ALERTS -->
+<!-- ========================= -->
+
+<div class="card section">
+
+    <h2 class="section-title">🚨 Recent Threat Alerts</h2>
+
+    <div id="alerts"></div>
+
+</div>
+
+<!-- ========================= -->
+<!-- BLOCKED IPS -->
+<!-- ========================= -->
+
+<div class="card section">
+
+    <h2 class="section-title">🚫 Blocked IP Addresses</h2>
+
+    <div id="blocked"></div>
+
+</div>
+
+
+<script>
+
+let chart = null;
+
+
+/* ========================= */
+/* INIT CHART */
+/* ========================= */
+
+function initChart(){
+
+    const ctx = document.getElementById("trafficChart").getContext("2d");
+
+    chart = new Chart(ctx, {
+
+        type: "line",
+
+        data: {
+            labels: [],
+            datasets: [{
+                label: "Requests/sec",
+                data: [],
+                borderWidth: 2,
+                tension: 0.3
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            animation: false,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white"
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+                    ticks: {
+                        color: "white"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "white"
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+/* ========================= */
+/* UPDATE CHART */
+/* ========================= */
+
+function updateChart(labels, values){
+
+    if(!chart){
+        initChart();
+    }
+
+    chart.data.labels = labels;
+
+    chart.data.datasets[0].data = values;
+
+    chart.update("none");
+}
+
+
+/* ========================= */
+/* BADGE CLASS */
+/* ========================= */
+
+function getBadgeClass(severity){
+
+    if(severity === "CRITICAL"){
+        return "badge badge-critical";
+    }
+
+    if(severity === "HIGH"){
+        return "badge badge-high";
+    }
+
+    return "badge badge-medium";
+}
+
+
+/* ========================= */
+/* ALERT CLASS */
+/* ========================= */
+
+function getAlertClass(severity){
+
+    if(severity === "CRITICAL"){
+        return "alert-critical";
+    }
+
+    if(severity === "HIGH"){
+        return "alert-high";
+    }
+
+    return "alert-medium";
+}
+
+
+/* ========================= */
+/* REFRESH DASHBOARD */
+/* ========================= */
+
+async function refreshDashboard(){
+
+    try{
+
+        const response = await fetch("/api/state?t=" + Date.now(), {
+            cache: "no-store"
+        });
+
+        if(!response.ok){
+            throw new Error("API response failed");
+        }
+
+        const data = await response.json();
+
+        console.log("LIVE IDS DATA:", data);
+
+        const alerts = Array.isArray(data.alerts)
+            ? [...data.alerts]
+            : [];
+
+        const blocked = Array.isArray(data.blocked_ips)
+            ? data.blocked_ips
+            : [];
+
+        const history = Array.isArray(data.traffic_history)
+            ? data.traffic_history
+            : [];
+
+
+        /* ========================= */
+        /* TOP STATS */
+        /* ========================= */
+
+        document.getElementById("status").innerText =
+            (data.status || "ONLINE").toUpperCase();
+
+        document.getElementById("global_rate").innerText =
+            data.global_rate || 0;
+
+        document.getElementById("total_alerts").innerText =
+            alerts.length;
+
+        document.getElementById("blocked_count").innerText =
+            blocked.length;
+
+
+        /* ========================= */
+        /* SEVERITY COUNTS */
+        /* ========================= */
+
+        let medium = 0;
+        let high = 0;
+        let critical = 0;
+
+        alerts.forEach(alert => {
+
+            if(alert.severity === "MEDIUM"){
+                medium++;
+            }
+
+            else if(alert.severity === "HIGH"){
+                high++;
+            }
+
+            else if(alert.severity === "CRITICAL"){
+                critical++;
+            }
+
+        });
+
+        document.getElementById("medium_count").innerText = medium;
+        document.getElementById("high_count").innerText = high;
+        document.getElementById("critical_count").innerText = critical;
+
+
+        /* ========================= */
+        /* SORT ALERTS */
+/* ========================= */
+
+        alerts.sort((a, b) => {
+
+            return (b.time || "").localeCompare(a.time || "");
+
+        });
+
+
+        /* ========================= */
+        /* ALERT RENDER */
+/* ========================= */
+
+        const alertsContainer = document.getElementById("alerts");
+
+        if(alerts.length === 0){
+
+            alertsContainer.innerHTML = `
+                <p class="muted">No alerts detected yet.</p>
+            `;
+        }
+
+        else{
+
+            alertsContainer.innerHTML = alerts.map(alert => {
+
+                const isGlobal = alert.type === "global";
+
+                return `
+
+                <div class="alert-card ${getAlertClass(alert.severity)}">
+
+                    <p>
+                        <strong>Type:</strong>
+                        ${alert.type || "unknown"}
+                    </p>
+
+                    <p>
+                        <strong>IP:</strong>
+                        ${isGlobal ? "ALL TRAFFIC" : (alert.ip || "Unknown")}
+                    </p>
+
+                    <p>
+                        <strong>Rate:</strong>
+                        ${alert.rate || 0}
+                    </p>
+
+                    <p>
+                        <strong>Z-Score:</strong>
+                        ${alert.z || 0}
+                    </p>
+
+                    <p>
+                        <span class="${getBadgeClass(alert.severity)}">
+                            ${alert.severity || "UNKNOWN"}
+                        </span>
+                    </p>
+
+                    ${
+                        isGlobal
+
+                        ?
+
+                        `
+                        <div class="intel-box">
+
+                            <div class="intel-title">
+                                🌐 Global Traffic Spike
+                            </div>
+
+                            <p class="muted">
+                                High request activity detected across the system.
+                            </p>
+
+                        </div>
+                        `
+
+                        :
+
+                        `
+                        <div class="intel-box">
+
+                            <div class="intel-title">
+                                🌍 Threat Intelligence
+                            </div>
+
+                            <p>
+                                <strong>Country:</strong>
+                                ${alert.country || "Unknown"}
+                            </p>
+
+                            <p>
+                                <strong>City:</strong>
+                                ${alert.city || "Unknown"}
+                            </p>
+
+                            <p>
+                                <strong>ASN / ISP:</strong>
+                                ${alert.asn || "Unknown ISP"}
+                            </p>
+
+                        </div>
+                        `
+                    }
+
+                    <p style="margin-top:12px;">
+                        <strong>Time:</strong>
+                        ${alert.time || ""}
+                    </p>
+
+                </div>
+
+                `;
+
+            }).join("");
+        }
+
+
+        /* ========================= */
+        /* BLOCKED IPS */
+/* ========================= */
+
+        const blockedContainer = document.getElementById("blocked");
+
+        blockedContainer.innerHTML =
+
+            blocked.length > 0
+
+            ?
+
+            blocked.map(ip => `
+
+                <div class="blocked-ip">
+                    ${ip}
+                </div>
+
+            `).join("")
+
+            :
+
+            `<p class="muted">No blocked IPs.</p>`;
+
+
+        /* ========================= */
+        /* CHART */
+/* ========================= */
+
+        updateChart(
+
+            history.map(item => item.time || ""),
+
+            history.map(item => item.rate || 0)
+
+        );
+
+    }
+
+    catch(error){
+
+        console.log("Dashboard refresh error:", error);
+
+    }
+}
+
+
+/* ========================= */
+/* START */
+/* ========================= */
+
+window.addEventListener("DOMContentLoaded", () => {
+
+    initChart();
+
+    refreshDashboard();
+
+    setInterval(refreshDashboard, 2000);
+
+});
+
+</script>
+
+</body>
+
+</html>

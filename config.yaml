@@ -1,0 +1,10 @@
+thresholds:
+  z_score: 3.0
+  spike_multiplier: 5
+
+windows:
+  short: 60
+  baseline: 1800
+
+ban:
+  durations: [600, 1800, 7200, -1]

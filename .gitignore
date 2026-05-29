@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+
+# Database
+storage/*.db
+ids.db
+
+# State files
+storage/state.json
+
+# Environment
+.env
+
+# SSL
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Docker
+docker-compose.override.yml
+
+venv/
