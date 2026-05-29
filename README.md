@@ -1,6 +1,6 @@
-## AI-Powered Intrusion Detection System (IDS)
+## Real-Time Intrusion Detection System (IDS)
 
-An AI-driven Intrusion Detection System built with Python, Docker, NGINX, and SQLite for monitoring suspicious web traffic in real time. The project analyzes NGINX access logs, detects malicious behavior patterns such as request bursting and abnormal traffic activity, stores alerts in a database, and visualizes detections through a live dashboard.
+An Intrusion Detection System built with Python, Docker, NGINX, and SQLite for monitoring suspicious web traffic in real time. The project analyzes NGINX access logs, detects malicious behavior patterns such as request bursting and abnormal traffic activity, stores alerts in a database, and visualizes detections through a live dashboard.
 
 # Project Overview
 
@@ -31,25 +31,25 @@ This project simulates a lightweight Security Operations Center (SOC) monitoring
 # Architecture
 - Internet Traffic
        │
-       ▼
+-      ▼
 -  NGINX Reverse Proxy
        │
-       ▼
+-      ▼
 -  Nextcloud Application
        │
-       ▼
+-      ▼
 - NGINX Access Logs
        │
-       ▼
+-      ▼
 -  IDS Engine (Python)
        │
-       ▼
+-      ▼
 -  SQLite Database
        │
-       ▼
+-     ▼
 - IDS Dashboard (Flask)
 
-![Architecture](screenshots/architecture.png)
+![Architecture](screenshots/IDS-Architecture.png)
 
 
 # Tech Stack
@@ -176,10 +176,10 @@ ubuntu_hng_net
 
 Containers connected:
 
-nginx
-nextcloud
-ids_engine
-ids_dashboard
+- nginx
+- nextcloud
+- ids_engine
+- ids_dashboard
 
 ![Container](screenshots/container-running.png)
 
@@ -213,10 +213,12 @@ git clone <your-repository-url>
 
 # Example Detection Output
 [ALERT]
-IP: 192.168.1.10
-Type: Request Burst
-Path: /login
-Time: 2026-05-27 10:15:22
+```
+- IP: 192.168.1.10
+- Type: Request Burst
+- Path: /login
+- Time: 2026-05-27 10:15:22
+```
 
 # Future Improvements
 
@@ -254,7 +256,7 @@ SOC-style monitoring workflows
 
 Damilola Balogun
 
-Cloud Security | Cybersecurity | DevOps | Detection Engineering
+Cloud Security | Cybersecurity | DevOps
 
 # License
 
